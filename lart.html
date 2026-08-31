@@ -21,9 +21,8 @@
             box-sizing: border-box;
             cursor: none;
         }
-        /* Кнопки и ссылки получают обычный курсор */
         button, a, .logo, .cart-btn-fixed, .add-btn-small, .btn-plus-card,
-        .delivery-option, .stock-toggle-btn, [onclick] {
+        .delivery-option, .stock-toggle-btn, [onclick], #save-admin-btn {
             cursor: pointer !important;
         }
         body {
@@ -34,7 +33,965 @@
             line-height: 1.6;
             overflow-x: hidden;
         }
-        /* КУРСОР */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            background: var(--sakura-soft);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s;
+            display: none;
+        }
+        header {
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            background: rgba(153, 171, 143, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+        .product-card.out-of-stock {
+            opacity: 0.6;
+            filter: grayscale(0.8);
+        }
+        .product-card.out-of-stock .btn-plus-card {
+            background: #999 !important;
+            pointer-events: none;
+        }
+        .product-card.out-of-stock .status-badge {
+            background: rgba(0,0,0,0.6) !important;
+        }
+        .admin-controls {
+            display: none;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+        }
+        .edit-mode .admin-controls {
+            display: block;
+        }
+        .stock-toggle-btn {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            width: 100%;
+        }
+        /* КНОПКА СОХРАНЕНИЯ АДМИНКИ */
+        #save-admin-btn {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            z-index: 2000;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 20px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            animation: pulse 2s infinite;
+        }
+        .edit-mode #save-admin-btn {
+            display: block;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .cart-btn-fixed {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1001;
+            background: white;
+            padding: 18px 30px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            font-weight: 700;
+            color: var(--matcha-deep);
+            display: none;
+            border: none;
+        }
+        #delivery-modal, #extra-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 40px;
+            width: 95%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .extra-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 5px; color: var(--matcha-deep); }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 15px;
+            border: 2px solid var(--sakura-accent);
+            outline: none;
+        }
+        .delivery-option {
+            margin: 5px 0;
+            padding: 10px;
+            border: 2px solid var(--sakura-accent);
+            border-radius: 15px;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .delivery-option.active { background: var(--matcha-deep); color: white; border-color: var(--matcha-deep); }
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 5%;
+        }
+        .hero-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(40px, 8vw, 100px);
+            color: rgb(255, 255, 255);
+            margin: 0;
+        }
+        .hero-image-wrap {
+            position: absolute;
+            width: 500px; height: 600px;
+            z-index: 0;
+            border-radius: 100px;
+            overflow: hidden;
+            transform: rotate(-5deg);
+        }
+        .hero-image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 0 5%;
+            align-items: stretch;
+        }
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 40px;
+            padding: 20px;
+            text-align: center;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .product-card:hover {
+            transform: translateY(-5px) scale(1.02);
+        }
+        .product-card img {
+            width: 100%; height: 280px;
+            object-fit: cover;
+            border-radius: 30px;
+            margin-bottom: 15px;
+        }
+        .status-badge {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 5;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        .status-badge.in-stock { background: rgba(95, 118, 105, 0.85); color: white; }
+        .status-badge.pre-order { background: rgba(220, 175, 162, 0.85); color: white; }
+        .status-badge.bakery { background: rgba(255, 255, 255, 0.85); color: var(--matcha-deep); }
+        .btn-plus-card {
+            background: var(--matcha-deep);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-weight: 700;
+            margin-top: auto;
+        }
+        .menu-section {
+            margin: 80px 5%;
+            background: white;
+            border-radius: 60px;
+            padding: 60px 30px;
+        }
+        .menu-cat-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: var(--matcha-deep);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--sakura-accent);
+            margin-top: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 13px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #eee;
+        }
+        .add-btn-small {
+            background: var(--sakura-accent);
+            color: var(--matcha-deep);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 11px;
+            transition: 0.2s;
+        }
+        .reviews-section {
+            padding: 60px 5%;
+            text-align: center;
+            background: #fff;
+            border-radius: 60px;
+            margin: 40px 5%;
+        }
+        .map-section {
+            padding: 80px 5%;
+            text-align: center;
+            background: #fff;
+            border-radius: 60px 60px 0 0;
+        }
+        .map-container {
+            width: 100%;
+            max-width: 1000px; height: 450px;
+            margin: 30px auto; border-radius: 40px; overflow: hidden;
+        }
+        footer { padding: 40px; text-align: center; color: white; font-size: 12px; }
+       
+        @media (max-width: 768px) {
+            body { padding-bottom: 100px; }
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+                padding: 0 3%;
+            }
+            .product-card { padding: 10px; border-radius: 22px; }
+            .product-card img { height: 140px; border-radius: 18px; }
+            .product-card h3 { font-size: 13px; margin: 5px 0; }
+            .btn-plus-card { width: 100%; padding: 10px; font-size: 12px; border-radius: 15px; }
+            .status-badge { top: 10px; left: 10px; font-size: 8px; padding: 4px 8px; }
+            .cart-btn-fixed {
+                left: 50%;
+                transform: translateX(-50%);
+                right: auto;
+                bottom: 20px;
+                width: 90%;
+                text-align: center;
+                border-radius: 20px;
+                padding: 16px;
+            }
+            .hero { height: 80vh; }
+            .hero-content h1 { font-size: 36px; }
+            .hero-image-wrap { width: 250px; height: 320px; }
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #606d4a;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 120px;
+            margin: 10px auto 0 auto;
+            transition: all 0.2s ease;
+            animation: fadeInScale 0.2s ease;
+        }
+        .quantity-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .quantity-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.05);
+        }
+        .quantity-count {
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            min-width: 30px;
+            text-align: center;
+        }
+        .btn-plus-card.hidden { display: none; }
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @media (max-width: 768px) {
+            .quantity-control { max-width: 100px; }
+            .quantity-btn { width: 28px; height: 28px; font-size: 16px; }
+            .quantity-count { font-size: 13px; min-width: 24px; }
+        }
+    </style>
+</head>
+<body id="mainBody">
+    <div id="cursor"></div>
+    
+    <!-- КНОПКА СОХРАНЕНИЯ ДЛЯ АДМИНА -->
+    <button id="save-admin-btn" onclick="saveAllChanges()">💾 СОХРАНИТЬ ВСЕ ИЗМЕНЕНИЯ</button>
+
+<button class="cart-btn-fixed" id="cartBtn" onclick="openDeliveryModal()">
+    <i class="fab fa-whatsapp"></i> ОФОРМИТЬ (<span id="cartCount">0</span>)
+</button>
+
+<div id="extra-modal">
+    <div class="modal-content" style="text-align: center;">
+        <h3 id="extra-title" style="font-family: 'Playfair Display'; margin-top: 0;">Добавки к напитку</h3>
+        <p style="font-size: 12px; color: #888; margin-bottom: 20px;">Что добавим в этот напиток?</p>
+        <div class="extra-grid">
+            <button class="add-btn-small" onclick="addModifier('Кокосовое молоко (+70₽)')">Кокосовое (+70)</button>
+            <button class="add-btn-small" onclick="addModifier('Миндальное молоко (+70₽)')">Миндальное (+70)</button>
+            <button class="add-btn-small" onclick="addModifier('Безлактозное молоко (+50₽)')">Безлактозное (+50)</button>
+            <button class="add-btn-small" onclick="addModifier('Сироп Карамель (+40₽)')">Сироп Карамель (+40)</button>
+            <button class="add-btn-small" onclick="addModifier('Сироп Ваниль (+40₽)')">Сироп Ваниль (+40)</button>
+            <button class="add-btn-small" onclick="addModifier('Сироп Лесной орех (+40₽)')">Сироп Орех (+40)</button>
+            <button class="add-btn-small" onclick="addModifier('Маршмеллоу (+40₽)')">Маршмеллоу (+40)</button>
+            <button class="add-btn-small" onclick="addModifier(' + Сахар (+0₽)')">Сахар (+0)</button>
+        </div>
+        <button style="width: 100%; padding: 15px; border-radius: 20px; border: none; background: var(--matcha-deep); color: white; font-weight: 700; cursor: pointer !important;" onclick="closeExtraModal()">ГОТОВО / БЕЗ ДОБАВОК</button>
+    </div>
+</div>
+
+<div id="delivery-modal" onclick="if(event.target == this) this.style.display='none'">
+    <div class="modal-content">
+        <h3 style="font-family: 'Playfair Display'; text-align: center;">Ваш заказ</h3>
+        <div id="cart-items-list" style="text-align: left; margin-bottom: 20px; font-size: 13px; border-bottom: 1px solid #eee; padding-bottom: 10px;"></div>
+        <label style="display: block; font-size: 11px; font-weight: 700; text-align: left; color: var(--matcha-deep); margin-bottom: 10px;">СПОСОБ ПОЛУЧЕНИЯ</label>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <div class="delivery-option active" id="method-pickup" style="flex: 1; margin: 0;" onclick="setMethod('pickup')">Заберу сам / В зале</div>
+            <div class="delivery-option" id="method-delivery" style="flex: 1; margin: 0;" onclick="setMethod('delivery')">Доставка</div>
+        </div>
+        <div class="input-group">
+            <label id="time-label">КОГДА ПОДГОТОВИТЬ? (ВРЕМЯ)</label>
+            <input type="time" id="orderTime">
+        </div>
+        <div id="delivery-fields" style="display: none;">
+            <div class="input-group"><label>АДРЕС (УЛИЦА, ДОМ)</label><input type="text" id="userAddress"></div>
+            <label style="display: block; font-size: 11px; font-weight: 700; text-align: left; color: var(--matcha-deep);">ЗОНА ДОСТАВКИ</label>
+            <div class="delivery-option" id="opt-nartkala" onclick="selectZone('Нарткала', 150)">Нарткала (150₽)</div>
+            <div class="delivery-option" id="opt-kahun" onclick="selectZone('Кахун', 200)">Кахун (200₽)</div>
+            <div class="delivery-option" id="opt-mohzoh" onclick="selectZone('Морзох', 200)">Морзох (200₽)</div>
+            <div class="delivery-option" id="opt-psnabo" onclick="selectZone('Псынабо', 300)">Псынабо (300₽)</div>
+            <div class="delivery-option" id="opt-blackriver" onclick="selectZone('Черная речка', 300)">Черная речка (300₽)</div>
+            <div class="delivery-option" id="opt-nalchik" onclick="selectZone('Нальчик', 1000)">Нальчик (1000₽)</div>
+            <div style="text-align: left; margin: 10px 0;"><label style="font-size: 13px;"><input type="checkbox" id="floorCheck" onchange="updateDeliveryPrice()"> Этаж выше 2-го (+50₽)</label></div>
+            <div style="font-weight: 700; font-size: 18px; margin: 15px 0; text-align: center;">Доставка: <span id="deliveryPriceDisplay">0</span> ₽</div>
+        </div>
+        <div class="input-group" style="margin-top: 15px;"><label>ВАШ ТЕЛЕФОН ИЛИ ТЕЛЕФОН ПОЛУЧАТЕЛЯ</label><input type="tel" id="userPhone" placeholder="+7 (___) ___-__-__"></div>
+        <label style="display: block; font-size: 11px; font-weight: 700; text-align: left; color: var(--matcha-deep); margin-bottom: 10px;">СПОСОБ ОПЛАТЫ</label>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <div class="delivery-option active" id="pay-cash" style="flex: 1; margin: 0;" onclick="setPayment('Наличные')">Наличные</div>
+            <div class="delivery-option" id="pay-transfer" style="flex: 1; margin: 0;" onclick="setPayment('Перевод')">Перевод</div>
+        </div>
+        <button style="padding: 15px 30px; border-radius: 40px; font-weight: 700; cursor: pointer !important; background: #25D366; color: rgb(81, 59, 59); border: none; width: 100%; margin-top: 10px;" onclick="sendToWhatsApp()">ПОДТВЕРДИТЬ В WHATSAPP</button>
+    </div>
+</div>
+
+<header>
+    <div class="logo" onclick="checkAdmin()">L'ART <span>DESSERTS</span></div>
+    <div style="color: white; font-weight: 700; font-size: 11px;">НАРТКАЛА</div>
+</header>
+
+<section class="hero">
+    <div class="hero-image-wrap" id="parallax-img"><img src="IMG_4615.jpg" alt="Hero"></div>
+    <div class="hero-content" data-aos="zoom-out">
+        <p style="color: rgb(255, 255, 255); letter-spacing: 5px; font-size: 12px;">EST. 2024</p>
+        <h1>Сладость <br>как <i>Искусство</i></h1>
+        <div style="margin-top: 20px;"><a href="#vitrina" style="padding: 15px 30px; border-radius: 40px; text-decoration: none; font-weight: 700; display: inline-block; cursor: pointer !important; background: var(--sakura-soft); color: rgb(255, 255, 255);">ВИТРИНА</a></div>
+    </div>
+</section>
+
+<section id="vitrina">
+    <div style="text-align: center; padding: 80px 5% 40px; color: rgb(255, 255, 255);" data-aos="fade-up">
+        <h2>Витрина десертов</h2>
+    </div>
+    <div class="products-grid">
+            <div class="product-card" id="item1" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="IMG_4619.jpg" alt="Тарт"><h3>Тарт Голубика-Малина</h3><button class="btn-plus-card" onclick="addToCart('Тарт Голубика-Малина', 310, event)">310₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item1')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item2" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="IMG_4639.jpg" alt="Тарт"><h3>Тарт Фисташка-малина-брауни</h3><button class="btn-plus-card" onclick="addToCart('Тарт Фисташка-малина-брауни', 310, event)">310₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item2')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item3" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="IMG_4642.jpg" alt="Тарт"><h3>Тарт Фундук-карамель-персик</h3><button class="btn-plus-card" onclick="addToCart('Тарт Фундук-карамель-персик', 310, event)">310₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item3')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item4" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="IMG_4640.jpg" alt="Тарт"><h3>Тарт Сникерс</h3><button class="btn-plus-card" onclick="addToCart('Тарт Сникерс', 290, event)">290₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item4')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item5" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="IMG_4641.jpg" alt="Тарт"><h3>Тарт Лимон-вишня</h3><button class="btn-plus-card" onclick="addToCart('Тарт Лимон-вишня', 290, event)">290₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item5')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item6" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-04-12_16-52-03.jpg" alt="Тарт"><h3>Тарт Груша-миндаль</h3><button class="btn-plus-card" onclick="addToCart('Тарт Груша-миндаль', 290, event)">290₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item6')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item7" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-04-12_16-51-46.jpg" alt="Тарт"><h3>Тарт Клубника-мак</h3><button class="btn-plus-card" onclick="addToCart('Тарт Клубника-мак', 290, event)">290₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item7')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item8" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="IMG_4644.jpg" alt="Тарт"><h3>Тарт Карамель-орех-шоколад</h3><button class="btn-plus-card" onclick="addToCart('Тарт Карамель-орех-шоколад', 310, event)">310₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item8')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item9" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="IMG_4646.jpg" alt="Тарт"><h3>Тарт Миди банан</h3><button class="btn-plus-card" onclick="addToCart('Тарт Миди банан', 420, event)">420₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item9')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item10" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-04-10 01.08.37.jpeg" alt="Тарт"><h3>Тарт Лимон-итальянская меренга</h3><button class="btn-plus-card" onclick="addToCart('Тарт Лимон-итальянская меренга', 290, event)">290₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item10')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item11" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-04-10 01.08.59.jpeg" alt="Тарт"><h3>Тарт Дубайский</h3><button class="btn-plus-card" onclick="addToCart('Тарт Дубайский', 310, event)">310₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item11')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item12" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-04-12_16-52-07.jpg" alt="Блонди"><h3>Блонди</h3><button class="btn-plus-card" onclick="addToCart('Блонди', 190, event)">190₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item12')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item13" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-04-12_16-52-05.jpg" alt="Сан-Себастьян"><h3>Сан-Себастьян Классик</h3><button class="btn-plus-card" onclick="addToCart('Сан-Себастьян Классик', 270, event)">270₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item13')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item14" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-04-12_16-52-02.jpg" alt="Сан-Себастьян"><h3>Сан-Себастьян Фисташка</h3><button class="btn-plus-card" onclick="addToCart('Сан-Себастьян Фисташка', 300, event)">300₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item14')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item15" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="IMG_4620%2013.55.03.jpg" alt="Гранат"><h3>Гранат в шоколаде</h3><button class="btn-plus-card" onclick="addToCart('Гранат в шоколаде', 190, event)">190₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item15')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item16" data-aos="fade-up"><div class="status-badge bakery">Выпечка</div><img src="photo_2026-04-10 01.09.06.jpeg" alt="Круассан"><h3>Круассан с шоколадом</h3><button class="btn-plus-card" onclick="addToCart('Круассан с шоколадом', 190, event)">190₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item16')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item17" data-aos="fade-up"><div class="status-badge pre-order">Под заказ</div><img src="IMG_4621.jpg" alt="Бенто"><h3>Бенто-Торт Медовик</h3><button class="btn-plus-card" onclick="addToCart('Бенто-Торт Медовик', 420, event)">420₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item17')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item18" data-aos="fade-up"><div class="status-badge pre-order">Под заказ</div><img src="IMG_4638.jpg" alt="Анна Павлова"><h3>Анна Павлова</h3><button class="btn-plus-card" onclick="addToCart('Анна Павлова', 300, event)">300₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item18')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item19" data-aos="fade-up"><div class="status-badge pre-order">Под заказ</div><img src="photo_2026-04-12_16-52-11.jpg" alt="Тирамису"><h3>Тирамису</h3><button class="btn-plus-card" onclick="addToCart('Тирамису', 300, event)">300₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item19')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item20" data-aos="fade-up"><div class="status-badge pre-order">Под заказ</div><img src="photo_2026-04-12_16-52-01.jpg" alt="Профитроли"><h3>Профитроли</h3><button class="btn-plus-card" onclick="addToCart('Профитроли', 190, event)">190₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item20')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item21" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-06-21 13.45.10 2.jpeg" alt="Корпусная малина"><h3>Корпусная малина</h3><button class="btn-plus-card" onclick="addToCart('Корпусная малина', 350, event)">350₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item21')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item22" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-06-21 13.45.11.jpeg" alt="Корпусная груша"><h3>Корпусная груша</h3><button class="btn-plus-card" onclick="addToCart('Корпусная груша', 350, event)">350₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item22')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item23" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-06-21 14.01.28.jpeg" alt="Корпусный банан"><h3>Корпусный банан</h3><button class="btn-plus-card" onclick="addToCart('Корпусный банан', 350, event)">350₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item23')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item24" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-06-21 13.45.13.jpeg" alt="Кофейное зерно"><h3>Кофейное зерно</h3><button class="btn-plus-card" onclick="addToCart('Кофейное зерно', 350, event)">350₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item24')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item25" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-06-21 13.45.11 (1).jpeg" alt="Корпусный манго"><h3>Корпусный манго</h3><button class="btn-plus-card" onclick="addToCart('Корпусный манго', 450, event)">450₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item25')">Изменить наличие</button></div></div>
+    <div class="product-card" id="item26" data-aos="fade-up"><div class="status-badge in-stock">В наличии</div><img src="photo_2026-06-21 13.45.12.jpeg" alt="Корпусная фисташка"><h3>Корпусная фисташка</h3><button class="btn-plus-card" onclick="addToCart('Корпусная фисташка', 650, event)">650₽</button><div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item26')">Изменить наличие</button></div></div>
+</div>
+</section>
+
+<section class="menu-section" data-aos="fade-up">
+    <h2 style="text-align: center; color: var(--matcha-deep); font-family: 'Playfair Display'; margin-bottom: 40px;">Меню напитков</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px;">
+        <div>
+            <div class="menu-cat-title"><i class="fas fa-coffee"></i> Кофе классика</div>
+            <div class="menu-item"><span>Эспрессо</span><button class="add-btn-small" onclick="addToCart('Эспрессо (150₽)', event)">150₽</button></div>
+            <div class="menu-item"><span>Лунго</span><button class="add-btn-small" onclick="addToCart('Лунго (150₽)', event)">150₽</button></div>
+            <div class="menu-item"><span>Американо</span><button class="add-btn-small" onclick="addToCart('Американо (150₽)', event)">150₽</button></div>
+            <div class="menu-item"><span>Капучино 250мл</span><button class="add-btn-small" onclick="addToCart('Капучино 250мл (180₽)', event)">180₽</button></div>
+            <div class="menu-item"><span>Капучино 350мл</span><button class="add-btn-small" onclick="addToCart('Капучино 350мл (200₽)', event)">200₽</button></div>
+            <div class="menu-item"><span>Капучино взрывная карамель 250мл</span><button class="add-btn-small" onclick="addToCart('Капучино взрывная карамель 250мл (190₽)', event)">190₽</button></div>
+            <div class="menu-item"><span>Капучино взрывная карамель 350мл</span><button class="add-btn-small" onclick="addToCart('Капучино взрывная карамель 350мл (220₽)', event)">220₽</button></div>
+            <div class="menu-item"><span>Латте</span><button class="add-btn-small" onclick="addToCart('Латте (220₽)', event)">220₽</button></div>
+            <div class="menu-item"><span>Флэт-уайт</span><button class="add-btn-small" onclick="addToCart('Флэт-уайт (180₽)', event)">180₽</button></div>
+            <div class="menu-item"><span>Макиато</span><button class="add-btn-small" onclick="addToCart('Макиато (150₽)', event)">150₽</button></div>
+            <div class="menu-item"><span>Раф 250мл</span><button class="add-btn-small" onclick="addToCart('Раф 250мл (220₽)', event)">220₽</button></div>
+            <div class="menu-item"><span>Раф 350мл</span><button class="add-btn-small" onclick="addToCart('Раф 350мл (250₽)', event)">250₽</button></div>
+            <div class="menu-item"><span>Мокко </span><button class="add-btn-small" onclick="addToCart('Мокко (250₽)', event)">250₽</button></div>
+            <div class="menu-cat-title" style="background: #fdf2f4; border-radius: 10px; padding: 5px; margin-top:30px;">Авторский Раф</div>
+            <div class="menu-item"><span>Раф Халва</span><button class="add-btn-small" onclick="addToCart('Раф Халва (280₽)', event)">280₽</button></div>
+            <div class="menu-item"><span>Раф Малина</span><button class="add-btn-small" onclick="addToCart('Раф Малина (280₽)', event)">280₽</button></div>
+            <div class="menu-item"><span>Раф Пломбир</span><button class="add-btn-small" onclick="addToCart('Раф Пломбир (280₽)', event)">280₽</button></div>
+            <div class="menu-item"><span>Раф Сливочный</span><button class="add-btn-small" onclick="addToCart('Раф Сливочный (280₽)', event)">280₽</button></div>
+            <div class="menu-cat-title" style="background: #fdf2f4; border-radius: 10px; padding: 5px;">Авторский Латте</div>
+            <div class="menu-item"><span>Латте Сникерс</span><button class="add-btn-small" onclick="addToCart('Латте Сникерс (270₽)', event)">270₽</button></div>
+            <div class="menu-item"><span>Латте Малина</span><button class="add-btn-small" onclick="addToCart('Латте Малина (270₽)', event)">270₽</button></div>
+            <div class="menu-item"><span>Латте Соленая карамель</span><button class="add-btn-small" onclick="addToCart('Латте Сол. карамель (270₽)', event)">270₽</button></div>
+        </div>
+        <div>
+            <div class="menu-cat-title"><i class="fas fa-coffee"></i> Не кофе</div>
+            <div class="menu-item"><span>Какао классик 250мл</span><button class="add-btn-small" onclick="addToCart('Какао классик 250мл (180₽)', event)">180₽</button></div>
+            <div class="menu-item"><span>Какао классик 350мл</span><button class="add-btn-small" onclick="addToCart('Какао классик 350мл (200₽)', event)">200₽</button></div>
+            <div class="menu-item"><span>Какао кокос 250мл</span><button class="add-btn-small" onclick="addToCart('Какао кокос 250мл (200₽)', event)">200₽</button></div>
+            <div class="menu-item"><span>Какао кокос 350мл</span><button class="add-btn-small" onclick="addToCart('Какао кокос 350мл (230₽)', event)">230₽</button></div>
+            <div class="menu-item"><span>Горячий шоколад 250мл</span><button class="add-btn-small" onclick="addToCart('Горячий шоколад 250мл (170₽)', event)">170₽</button></div>
+            <div class="menu-item"><span>Горячий шоколад 350мл</span><button class="add-btn-small" onclick="addToCart('Горячий шоколад 350мл (190₽)', event)">190₽</button></div>
+            <div class="menu-item"><span>Чай 250мл</span><button class="add-btn-small" onclick="addToCart('Чай 250мл (100₽)', event)">100₽</button></div>
+            <div class="menu-item"><span>Чай 350мл</span><button class="add-btn-small" onclick="addToCart('Чай 350мл (200₽)', event)">200₽</button></div>
+        </div>
+        <div>
+            <div class="menu-cat-title"><i class="fas fa-snowflake"></i> Лимонады & Айс</div>
+            <div class="menu-item"><span>Мохито</span><button class="add-btn-small" onclick="addToCart('Мохито (250₽)', event)">250₽</button></div>
+            <div class="menu-item"><span>Лимонад Киви-яблоко</span><button class="add-btn-small" onclick="addToCart('Лимонад Киви (250₽)', event)">250₽</button></div>
+            <div class="menu-item"><span>Лимонад Лагуна</span><button class="add-btn-small" onclick="addToCart('Лимонад Лагуна (250₽)', event)">250₽</button></div>
+            <div class="menu-item"><span>Лимонад Манго-маракуйя</span><button class="add-btn-small" onclick="addToCart('Лимонад Манго (250₽)', event)">250₽</button></div>
+            <div class="menu-item"><span>Лимонад Ягодный</span><button class="add-btn-small" onclick="addToCart('Лимонад Ягодный (250₽)', event)">250₽</button></div>
+            <div class="menu-item"><span>Смузи Ягодный</span><button class="add-btn-small" onclick="addToCart('Смузи Ягодный (260₽)', event)">260₽</button></div>
+            <div class="menu-item"><span>Бамбл кофе</span><button class="add-btn-small" onclick="addToCart('Бамбл кофе (250₽)', event)">250₽</button></div>
+            <div class="menu-item"><span>Айс-Латте</span><button class="add-btn-small" onclick="addToCart('Айс-Латте (250₽)', event)">250₽</button></div>
+            <div class="menu-item"><span>Айс-Какао</span><button class="add-btn-small" onclick="addToCart('Айс-Какао (220₽)', event)">220₽</button></div>
+            <div class="menu-item"><span>Фраппе</span><button class="add-btn-small" onclick="addToCart('Фраппе(270₽)', event)">270₽</button></div>
+            <div class="menu-item"><span>Фраппе сникерс</span><button class="add-btn-small" onclick="addToCart('Фраппе сникерс (280₽)', event)">280₽</button></div>
+            <div class="menu-item"><span>Гляссе</span><button class="add-btn-small" onclick="addToCart('Гляссе (250₽)', event)">250₽</button></div>
+           
+            <div class="menu-cat-title" style="margin-top:30px;"><i class="fas fa-ice-cream"></i> Милк-шейки</div>
+            <div class="menu-item"><span>Шейк Ванильный</span><button class="add-btn-small" onclick="addToCart('Милкшейк Ваниль (200₽)', event)">200₽</button></div>
+            <div class="menu-item"><span>Шейк Клубничный</span><button class="add-btn-small" onclick="addToCart('Милкшейк Клубника (200₽)', event)">200₽</button></div>
+            <div class="menu-item"><span>Шейк Шоколадный</span><button class="add-btn-small" onclick="addToCart('Милкшейк Шоколад (200₽)', event)">200₽</button></div>
+            <div class="menu-item"><span>Шейк Банановый</span><button class="add-btn-small" onclick="addToCart('Милкшейк Банановый (200₽)', event)">200₽</button></div>
+            <div class="menu-item"><span>Oreo Шейк</span><button class="add-btn-small" onclick="addToCart('Милкшейк Oreo (250₽)', event)">250₽</button></div>
+       <div class="menu-cat-title" style="margin-top:30px;"><i class="fas fa-leaf"></i> Авторский Чай</div>
+            <div class="menu-item"><span>Облепиха-апельсин 300мл</span><button class="add-btn-small" onclick="addToCart('Чай Облепиха 300мл (150₽)', event)">150₽</button></div>
+            <div class="menu-item"><span>Облепиха-апельсин 600мл</span><button class="add-btn-small" onclick="addToCart('Чай Облепиха 600мл (300₽)', event)">300₽</button></div>
+            <div class="menu-item"><span>Гранат-смородина 300мл</span><button class="add-btn-small" onclick="addToCart('Чай Гранат 300мл (150₽)', event)">150₽</button></div>
+            <div class="menu-item"><span>Гранат-смородина 600мл</span><button class="add-btn-small" onclick="addToCart('Чай Гранат 600мл (300₽)', event)">300₽</button></div>
+            <div class="menu-item"><span>Киви-яблоко 300мл</span><button class="add-btn-small" onclick="addToCart('Чай Киви 300мл (150₽)', event)">150₽</button></div>
+            <div class="menu-item"><span>Киви-яблоко 600мл</span><button class="add-btn-small" onclick="addToCart('Чай Киви 600мл (300₽)', event)">300₽</button></div>
+            <div class="menu-item"><span>Малиновый 300мл</span><button class="add-btn-small" onclick="addToCart('Малиновый 300мл (150₽)', event)">150₽</button></div>
+            <div class="menu-item"><span>Малиновый 600мл</span><button class="add-btn-small" onclick="addToCart('Малиновый 600мл (300₽)', event)">300₽</button></div>
+        </div>
+        </div>
+    </div>
+<div style="text-align: center; margin: 40px auto 20px auto;" data-aos="fade-up">
+    <div style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 500; font-style: italic; color: #b0988a; letter-spacing: 3px; display: flex; align-items: center; justify-content: center; gap: 15px;">
+        <span style="font-size: 20px;">✨</span>
+        <span>Sparkling Chupa Chups</span>
+        <span style="font-size: 20px;">✨</span>
+    </div>
+    <div style="width: 60px; height: 2px; background: linear-gradient(90deg, transparent, #dcafa2, transparent); margin: 12px auto 0 auto;"></div>
+</div>
+<div class="products-grid" style="margin-top: 30px;">
+    <div class="product-card" id="item27" data-aos="fade-up">
+        <div class="status-badge in-stock">В наличии</div>
+        <img src="WhatsApp Image 2026-04-28 at 11.53.29.jpeg" alt="Голубой бархат">
+        <h3>Голубой бархат</h3>
+        <button class="btn-plus-card" onclick="addToCart('Голубой бархат', 250, event)">250₽</button>
+        <div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item27')">Изменить наличие</button></div>
+    </div>
+    <div class="product-card" id="item28" data-aos="fade-up">
+        <div class="status-badge in-stock">В наличии</div>
+        <img src="WhatsApp Image 2026-04-28 at 11.35.53 (1).jpeg" alt="Яблочное облако">
+        <h3>Яблочное облако</h3>
+        <button class="btn-plus-card" onclick="addToCart('Яблочное облако', 250, event)">250₽</button>
+        <div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item28')">Изменить наличие</button></div>
+    </div>
+    <div class="product-card" id="item29" data-aos="fade-up">
+        <div class="status-badge in-stock">В наличии</div>
+        <img src="WhatsApp Image 2026-04-28 at 11.42.24.jpeg" alt="Дынный бриз">
+        <h3>Дынный бриз</h3>
+        <button class="btn-plus-card" onclick="addToCart('Дынный бриз', 250, event)">250₽</button>
+        <div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item29')">Изменить наличие</button></div>
+    </div>
+    <div class="product-card" id="item30" data-aos="fade-up">
+        <div class="status-badge in-stock">В наличии</div>
+        <img src="WhatsApp Image 2026-04-28 at 11.35.53.jpeg" alt="Клубнично крем">
+        <h3>Клубнично крем </h3>
+        <button class="btn-plus-card" onclick="addToCart('Клубнично крем', 250, event)">250₽</button>
+        <div class="admin-controls"><button class="stock-toggle-btn" onclick="toggleStock('item30')">Изменить наличие</button></div>
+    </div>
+</div>
+</section>
+
+<section class="map-section" data-aos="fade-up">
+    <h2 style="font-family: 'Playfair Display'; color: var(--matcha-deep);">Ждем вас в гости</h2>
+    <p style="font-size: 14px; margin-bottom: 10px;">Нарткала, ул. Кандохова, 130</p>
+    <div class="map-container">
+        <iframe src="https://yandex.ru/map-widget/v1/?ll=43.855017%2C43.554341&mode=search&oid=48411874993&ol=biz&z=17" width="100%" height="100%" frameborder="0" title="Карта L'Art Desserts"></iframe>
+    </div>
+</section>
+
+<section class="reviews-section" data-aos="fade-up" style="padding:90px 5%; text-align:center; background:#fff;">
+    <div style="max-width:900px; margin:0 auto;">
+        <div style="display:inline-flex; align-items:center; gap:12px; padding:10px 18px; border-radius:999px; background:#f7f7f7; font-size:12px; color:#333; margin-bottom:35px; letter-spacing:1px;">
+            <span style="font-weight:600;">ХОРОШЕЕ МЕСТО 2026</span>
+            <span style="color:#b38b00;">★★★★★ 5.0</span>
+        </div>
+        <h2 style="font-family:'Playfair Display', serif; font-size:34px; margin:0 0 10px; color:#111;">Отзывы гостей</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:25px; text-align:left;">
+            <div style="padding:25px; border-radius:16px; background:#fafafa; border:1px solid #eee;">
+                <div style="font-weight:600; margin-bottom:6px;">Марианна Иванова</div>
+                <div style="font-size:12px; color:#b38b00; margin-bottom:10px;">★★★★★</div>
+                <p style="font-size:13px; color:#555; line-height:1.6; margin:0;">Невероятно уютное пространство. Всё ощущается как маленький гастро-театр.</p>
+            </div>
+            <div style="padding:25px; border-radius:16px; background:#fafafa; border:1px solid #eee;">
+                <div style="font-weight:600; margin-bottom:6px;">Лариса Дмитриева</div>
+                <div style="font-size:12px; color:#b38b00; margin-bottom:10px;">★★★★★</div>
+                <p style="font-size:13px; color:#555; line-height:1.6; margin:0;">Тарты с голубикой — баланс вкуса, который сложно забыть.</p>
+            </div>
+        </div>
+        <a href="https://yandex.ru/maps/org/l_art_desserts_boutique/48411874993/reviews/"
+           target="_blank"
+           style="display:inline-block; margin-top:45px; padding:14px 34px; border-radius:999px; background:#111; color:#fff; text-decoration:none; font-size:12px; letter-spacing:1px; font-weight:600;">
+            ВСЕ ОТЗЫВЫ
+        </a>
+    </div>
+</section>
+
+<footer style="text-align:center; padding:25px 0; color: #eee;">
+    <span style="font-family: 'Cormorant', serif; font-size:15px; font-style: italic; font-weight: 600; letter-spacing:0.5px; opacity:0.9;">
+        made by SALINA
+    </span>
+</footer>
+
+<script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+<script>
+    AOS.init({ duration: 1000 });
+    
+    let cart = [];
+    let currentItemIndex = null;
+    let selectedZone = '';
+    let zonePrice = 0;
+    let orderMethod = 'pickup';
+    let paymentMethod = 'Наличные';
+    
+    const ADMIN_PASS = 'Milenochka90';
+    
+    // ОБЪЕКТ ДЛЯ ВРЕМЕННОГО ХРАНЕНИЯ ИЗМЕНЕНИЙ (до нажатия кнопки Сохранить)
+    let pendingStockChanges = {};
+
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+        if(cursor) {
+            cursor.style.display = 'block';
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        }
+    });
+
+    function checkAdmin() {
+        const p = prompt("Введите пароль для управления сайтом:");
+        if(p === ADMIN_PASS) {
+            document.body.classList.toggle('edit-mode');
+        } else if(p !== null) {
+            alert("Неверный пароль");
+        }
+    }
+
+    // ЭТА ФУНКЦИЯ ТЕПЕРЬ ТОЛЬКО МЕНЯЕТ ВИД И ЗАПИСЫВАЕТ В "ОЧЕРЕДЬ"
+    function toggleStock(id) {
+        const card = document.getElementById(id);
+        if(!card) return;
+        const badge = card.querySelector('.status-badge');
+        
+        if(card.classList.contains('out-of-stock')) {
+            card.classList.remove('out-of-stock');
+            if(badge) badge.innerText = "В наличии";
+            pendingStockChanges[id] = 'in';
+        } else {
+            card.classList.add('out-of-stock');
+            if(badge) badge.innerText = "Нет в наличии";
+            pendingStockChanges[id] = 'out';
+        }
+    }
+
+    // ФУНКЦИЯ ДЛЯ ОКОНЧАТЕЛЬНОГО СОХРАНЕНИЯ ВСЕГО
+    function saveAllChanges() {
+        for (let id in pendingStockChanges) {
+            localStorage.setItem('stock_' + id, pendingStockChanges[id]);
+        }
+        pendingStockChanges = {}; // Очищаем очередь после сохранения
+        alert("✅ Все изменения успешно сохранены в памяти браузера!");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.product-card').forEach(card => {
+            if(card.id) {
+                const status = localStorage.getItem('stock_' + card.id);
+                if(status === 'out') {
+                    card.classList.add('out-of-stock');
+                    const badge = card.querySelector('.status-badge');
+                    if(badge) badge.innerText = "Нет в наличии";
+                }
+            }
+        });
+    });
+
+    function parsePrice(str) {
+        const match = str.match(/(\d+)(?=₽)/);
+        return match ? parseInt(match[1]) : 0;
+    }
+
+    const cartItemsCount = {};
+    function createQuantityControl(productId, productName, price, originalButton) {
+        const control = document.createElement('div');
+        control.className = 'quantity-control';
+        const minusBtn = document.createElement('button');
+        minusBtn.className = 'quantity-btn';
+        minusBtn.textContent = '-';
+        minusBtn.onclick = (e) => {
+            e.stopPropagation();
+            updateQuantityForProduct(productId, productName, price, -1, control, originalButton);
+        };
+        const countSpan = document.createElement('span');
+        countSpan.className = 'quantity-count';
+        countSpan.textContent = '1';
+        const plusBtn = document.createElement('button');
+        plusBtn.className = 'quantity-btn';
+        plusBtn.textContent = '+';
+        plusBtn.onclick = (e) => {
+            e.stopPropagation();
+            updateQuantityForProduct(productId, productName, price, 1, control, originalButton);
+        };
+        control.appendChild(minusBtn);
+        control.appendChild(countSpan);
+        control.appendChild(plusBtn);
+        return control;
+    }
+
+    function updateQuantityForProduct(productId, productName, price, delta, control, originalButton) {
+        if (!cartItemsCount[productId]) cartItemsCount[productId] = 0;
+        const newQuantity = cartItemsCount[productId] + delta;
+        if (newQuantity <= 0) {
+            delete cartItemsCount[productId];
+            control.remove();
+            originalButton.classList.remove('hidden');
+            const cartIndex = cart.findIndex(item => item.productId === productId);
+            if (cartIndex !== -1) cart.splice(cartIndex, 1);
+            updateCart();
+        } else {
+            cartItemsCount[productId] = newQuantity;
+            control.querySelector('.quantity-count').textContent = newQuantity;
+            const cartIndex = cart.findIndex(item => item.productId === productId);
+            const itemNameWithPrice = `${productName} (${price}₽)`;
+            if (cartIndex !== -1) {
+                cart[cartIndex] = { name: itemNameWithPrice, extras: [], productId: productId };
+            } else {
+                cart.push({ name: itemNameWithPrice, extras: [], productId: productId });
+            }
+            updateCart();
+        }
+    }
+
+    function addDessertToCart(productName, price, event) {
+        const button = event.currentTarget;
+        const productCard = button.closest('.product-card');
+        if (!productCard) return;
+        if (productCard.classList.contains('out-of-stock')) {
+            alert("Этот товар временно недоступен");
+            return;
+        }
+        const productId = productCard.id;
+        if (!cartItemsCount[productId]) cartItemsCount[productId] = 0;
+        cartItemsCount[productId]++;
+        const existingControl = productCard.querySelector('.quantity-control');
+        if (!existingControl) {
+            const quantityControl = createQuantityControl(productId, productName, price, button);
+            button.classList.add('hidden');
+            button.parentNode.insertBefore(quantityControl, button.nextSibling);
+            quantityControl.querySelector('.quantity-count').textContent = cartItemsCount[productId];
+        } else {
+            existingControl.querySelector('.quantity-count').textContent = cartItemsCount[productId];
+        }
+        const cartIndex = cart.findIndex(item => item.productId === productId);
+        const itemNameWithPrice = `${productName} (${price}₽)`;
+        if (cartIndex !== -1) {
+            cart[cartIndex] = { name: itemNameWithPrice, extras: [], productId: productId };
+        } else {
+            cart.push({ name: itemNameWithPrice, extras: [], productId: productId });
+        }
+        updateCart();
+    }
+
+    function addDrinkToCart(itemName, event) {
+        const card = event?.target?.closest('.product-card');
+        if(card && card.classList.contains('out-of-stock')) {
+            alert("Этот товар временно недоступен");
+            return;
+        }
+        cart.push({ name: itemName, extras: [] });
+        currentItemIndex = cart.length - 1;
+        openExtraModal(itemName);
+        updateCart();
+    }
+
+    function addToCart(itemName, priceOrEvent, eventArg) {
+        if (typeof priceOrEvent === 'number') {
+            addDessertToCart(itemName, priceOrEvent, eventArg);
+            return;
+        }
+        addDrinkToCart(itemName, priceOrEvent);
+    }
+
+    function openExtraModal(name) {
+        const titleElem = document.getElementById('extra-title');
+        if(titleElem) titleElem.innerText = "Добавки для: " + name.split(' (')[0];
+        document.getElementById('extra-modal').style.display = 'flex';
+    }
+
+    function addModifier(modName) {
+        if (currentItemIndex !== null && cart[currentItemIndex]) {
+            cart[currentItemIndex].extras.push(modName);
+            updateCart();
+        }
+    }
+
+    function closeExtraModal() {
+        document.getElementById('extra-modal').style.display = 'none';
+        currentItemIndex = null;
+    }
+
+    function removeFromCart(idx) {
+        const removedItem = cart[idx];
+        if (removedItem && removedItem.productId) {
+            delete cartItemsCount[removedItem.productId];
+            const productCard = document.getElementById(removedItem.productId);
+            if (productCard) {
+                const button = productCard.querySelector('.btn-plus-card');
+                const quantityControl = productCard.querySelector('.quantity-control');
+                if (button && quantityControl) {
+                    quantityControl.remove();
+                    button.classList.remove('hidden');
+                }
+            }
+        }
+        cart.splice(idx, 1);
+        updateCart();
+        if(cart.length === 0) document.getElementById('delivery-modal').style.display = 'none';
+    }
+
+    function updateCart() {
+        const cartCountSpan = document.getElementById('cartCount');
+        const cartBtn = document.getElementById('cartBtn');
+        const cartItemsList = document.getElementById('cart-items-list');
+        let totalItemsCount = 0;
+        for (let productId in cartItemsCount) totalItemsCount += cartItemsCount[productId];
+        const drinksCount = cart.filter(item => !item.productId).length;
+        totalItemsCount += drinksCount;
+        if(cartCountSpan) cartCountSpan.innerText = totalItemsCount;
+        if(cartBtn) cartBtn.style.display = cart.length > 0 ? 'block' : 'none';
+        let totalItemsPrice = 0;
+        if(cartItemsList) {
+            cartItemsList.innerHTML = cart.map((item, i) => {
+                let itemBasePrice = parsePrice(item.name);
+                let extrasPrice = item.extras.reduce((sum, ex) => sum + parsePrice(ex), 0);
+                let quantity = item.productId ? (cartItemsCount[item.productId] || 1) : 1;
+                let itemTotalPrice = (itemBasePrice + extrasPrice) * quantity;
+                totalItemsPrice += itemTotalPrice;
+                let extrasHtml = item.extras.length > 0
+                    ? `<div style="font-size: 11px; color: #666; margin-left: 15px; font-style: italic;">${item.extras.join('<br>')}</div>`
+                    : '';
+                let quantityDisplay = quantity > 1 ? `<span style="margin-left: 8px; font-size: 11px; color: #888;">x${quantity}</span>` : '';
+                return `<div style="margin-bottom:10px; border-bottom: 1px solid #eee; padding-bottom: 5px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:700;">${i+1}. ${item.name}${quantityDisplay}</span>
+                        <span style="color:red; cursor:pointer; padding: 0 10px;" onclick="removeFromCart(${i})">✕</span>
+                    </div>${extrasHtml}</div>`;
+            }).join('') + `<div style="text-align:right; font-weight:700; margin-top:10px;">Товары: ${totalItemsPrice}₽</div>`;
+            cartItemsList.dataset.total = totalItemsPrice;
+        }
+    }
+
+    function openDeliveryModal() {
+        document.getElementById('delivery-modal').style.display = 'flex';
+    }
+
+    function setMethod(method) {
+        orderMethod = method;
+        const deliveryFields = document.getElementById('delivery-fields');
+        const btnPickup = document.getElementById('method-pickup');
+        const btnDelivery = document.getElementById('method-delivery');
+        const timeLabel = document.getElementById('time-label');
+        if(deliveryFields) {
+            if (method === 'delivery') {
+                deliveryFields.style.display = 'block';
+                btnDelivery.classList.add('active');
+                btnPickup.classList.remove('active');
+                timeLabel.innerText = "ВРЕМЯ ДОСТАВКИ";
+            } else {
+                deliveryFields.style.display = 'none';
+                btnPickup.classList.add('active');
+                btnDelivery.classList.remove('active');
+                timeLabel.innerText = "КОГДА ПОДГОТОВИТЬ? (ВРЕМЯ)";
+                document.getElementById('deliveryPriceDisplay').innerText = '0';
+            }
+        }
+    }
+
+    function setPayment(method) {
+        paymentMethod = method;
+        document.getElementById('pay-cash').classList.toggle('active', method === 'Наличные');
+        document.getElementById('pay-transfer').classList.toggle('active', method === 'Перевод');
+    }
+
+    function selectZone(zone, price) {
+        selectedZone = zone;
+        zonePrice = price;
+        const allZoneIds = ['opt-nartkala', 'opt-kahun', 'opt-nalchik', 'opt-mohzoh', 'opt-psnabo', 'opt-blackriver'];
+        allZoneIds.forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.className = 'delivery-option';
+        });
+        const zoneMap = {'Нарткала':'opt-nartkala','Кахун':'opt-kahun','Нальчик':'opt-nalchik','Морзох':'opt-mohzoh','Псынабо':'opt-psnabo','Черная речка':'opt-blackriver'};
+        const activeZone = document.getElementById(zoneMap[zone]);
+        if(activeZone) activeZone.className = 'delivery-option active';
+        updateDeliveryPrice();
+    }
+
+    function updateDeliveryPrice() {
+        if (orderMethod === 'delivery') {
+            const floorCheck = document.getElementById('floorCheck');
+            let total = zonePrice + (floorCheck && floorCheck.checked ? 50 : 0);
+            document.getElementById('deliveryPriceDisplay').innerText = total;
+        }
+    }
+
+    function sendToWhatsApp() {
+        const time = document.getElementById('orderTime')?.value;
+        const phone = document.getElementById('userPhone')?.value;
+        if (!time || !phone) {
+            alert('Пожалуйста, укажите время и телефон!');
+            return;
+        }
+        let dessertCount = 0;
+        for (let productId in cartItemsCount) dessertCount += cartItemsCount[productId];
+        let packagingPrice = 0;
+        if (dessertCount > 0) {
+            if (dessertCount <= 4) packagingPrice = 40;
+            else if (dessertCount <= 6) packagingPrice = 60;
+            else packagingPrice = 100;
+        }
+        let orderItemsText = cart.map((item, i) => {
+            let quantity = item.productId ? (cartItemsCount[item.productId] || 1) : 1;
+            let quantityText = quantity > 1 ? ` x${quantity}` : '';
+            let base = `${i+1}. ${item.name}${quantityText}`;
+            let ex = item.extras.length > 0 ? `\n   ${item.extras.join('\n   ')}` : '';
+            return base + ex;
+        }).join('\n');
+        let totalGoods = parseInt(document.getElementById('cart-items-list')?.dataset.total || 0);
+        let deliveryPrice = orderMethod === 'delivery' ? parseInt(document.getElementById('deliveryPriceDisplay')?.innerText || 0) : 0;
+        let finalSum = totalGoods + deliveryPrice + packagingPrice;
+        let details = orderMethod === 'delivery' 
+            ? `\n📍 Доставка: ${selectedZone}, ${document.getElementById('userAddress')?.value}\n🚚 Цена доставки: ${deliveryPrice}₽`
+            : `\n🏃 Получение: Самовывоз / В зале`;
+        if (orderMethod === 'delivery' && (!document.getElementById('userAddress')?.value || !selectedZone)) {
+            alert('Заполните данные доставки!');
+            return;
+        }
+        let finalMsg = `*ЗАКАЗ L'ART DESSERTS*\n\n*Товары:*\n${orderItemsText}\n${details}\n📦 Упаковка: ${packagingPrice}₽\n🕒 *Время: ${time}*\n💳 *Оплата: ${paymentMethod}*\n📱 Тел: ${phone}\n\n*ИТОГО К ОПЛАТЕ: ${finalSum}₽*`;
+        window.open(`https://wa.me/79633945654?text=${encodeURIComponent(finalMsg)}`);
+    }
+
+    window.addEventListener('scroll', () => {
+        const img = document.getElementById('parallax-img');
+        if(img) img.style.transform = `rotate(-5deg) translateY(${window.scrollY * 0.2}px)`;
+    });
+</script>
+</body>
+</html>        /* КУРСОР */
         #cursor {
             width: 20px;
             height: 20px;
