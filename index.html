@@ -264,12 +264,12 @@
             <div id="delivery-fields" style="display: none;">
                 <div class="input-group"><label>АДРЕС (УЛИЦА, ДОМ)</label><input type="text" id="userAddress"></div>
                 <label style="display: block; font-size: 11px; font-weight: 700; text-align: left; color: var(--matcha-deep);">ЗОНА ДОСТАВКИ</label>
-                <div class="delivery-option" id="opt-nartkala" onclick="selectZone('Нарткала', 150)">Нарткала (150₽)</div>
-                <div class="delivery-option" id="opt-kahun" onclick="selectZone('Кахун', 200)">Кахун (200₽)</div>
+                <div class="delivery-option" id="opt-nartkala" onclick="selectZone('Нарткала', 200)">Нарткала (200₽)</div>
+                <div class="delivery-option" id="opt-kahun" onclick="selectZone('Кахун', 250)">Кахун (250₽)</div>
                 <div class="delivery-option" id="opt-mohzoh" onclick="selectZone('Морзох', 200)">Морзох (200₽)</div>
-                <div class="delivery-option" id="opt-psnabo" onclick="selectZone('Псынабо', 300)">Псынабо (300₽)</div>
-                <div class="delivery-option" id="opt-blackriver" onclick="selectZone('Черная речка', 300)">Черная речка (300₽)</div>
-                <div class="delivery-option" id="opt-nalchik" onclick="selectZone('Нальчик', 1000)">Нальчик (1000₽)</div>
+                <div class="delivery-option" id="opt-psnabo" onclick="selectZone('Псынабо', 350)">Псынабо (350₽)</div>
+                <div class="delivery-option" id="opt-blackriver" onclick="selectZone('Черная речка', 350)">Черная речка (350₽)</div>
+                <div class="delivery-option" id="opt-nalchik" onclick="selectZone('Нальчик', 1200)">Нальчик (1200₽)</div>
                 <div style="text-align: left; margin: 10px 0;"><label style="font-size: 13px;"><input type="checkbox" id="floorCheck" onchange="updateDeliveryPrice()"> Этаж выше 2-го (+50₽)</label></div>
                 <div style="font-weight: 700; font-size: 18px; margin: 15px 0; text-align: center;">Доставка: <span id="deliveryPriceDisplay">0</span> ₽</div>
             </div>
@@ -883,8 +883,8 @@
             
             let packagingPrice = 0;
             if (dessertCount > 0) {
-                if (dessertCount <= 4) packagingPrice = 40;
-                else if (dessertCount <= 6) packagingPrice = 60;
+                if (dessertCount <= 4) packagingPrice = 50;
+                else if (dessertCount <= 6) packagingPrice = 70;
                 else packagingPrice = 100;
             }
 
